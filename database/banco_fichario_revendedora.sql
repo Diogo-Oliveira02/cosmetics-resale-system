@@ -254,6 +254,19 @@ CREATE TABLE retiradas (
   CONSTRAINT ck_retiradas_valor CHECK (valor > 0)
 ) ENGINE=InnoDB;
 
+-- ---------------------------------------------------------------------
+-- 12) RESERVAS_MENSAIS -> reserva definida para cada mês (histórico)
+--     Mês sem registro usa o padrão de configuracoes_financeiras.
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS reservas_mensais (
+  mes           DATE NOT NULL,             -- sempre o dia 1 do mês (ex.: 2026-12-01)
+  valor         DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  atualizado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+                         ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (mes),
+  CONSTRAINT ck_reserva_mes_valor CHECK (valor >= 0)
+) ENGINE=InnoDB;
+
 -- =====================================================================
 --  VIEWS (consultas prontas para usar no PHP como se fossem tabelas)
 -- =====================================================================
