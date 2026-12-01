@@ -59,6 +59,14 @@ function render_login(): void
                 echo '<div class="alert ' . e($f['type']) . '">' . e($f['message']) . '</div>';
             }
         }
+        // Reserva do mês: usa o valor gravado para o mês; se não houver, cai no padrão das configurações.
+        function monthly_reserve(PDO $pdo, string $monthStart): array
+        {
+            $row = query_one($pdo, 'SELECT valor FROM reservas_mensais WHERE mes=?', [$monthStart]);
+            if ($row) return ['valor' => (float)$row['valor'], 'definida' => true];
+            $cfg = query_one($pdo, 'SELECT reserva_valor FROM configuracoes_financeiras WHERE id=1');
+            return ['valor' => (float)($cfg['reserva_valor'] ?? 0), 'definida' => false];
+        }
         function page_title(string $page): array
         {
             return [
@@ -229,8 +237,7 @@ function render_login(): void
                             $profitRow = query_one($pdo, 'SELECT COALESCE(SUM(i.lucro),0) lucro
                     FROM vendas v JOIN venda_itens i ON i.venda_id=v.id
                     WHERE v.data_venda >= ? AND v.data_venda < ?', [$monthStartSave, $nextMonthSave]);
-                            $settingsRow = query_one($pdo, 'SELECT reserva_valor FROM configuracoes_financeiras WHERE id=1')
-                                ?: ['reserva_valor' => 0];
+                            $settingsRow = ['reserva_valor' => monthly_reserve($pdo, $monthStartSave)['valor']];
                             $alreadyRow = query_one($pdo, 'SELECT COALESCE(SUM(valor),0) total FROM retiradas WHERE data_retirada >= ? AND data_retirada < ?', [$monthStartSave, $nextMonthSave]);
                             $available = max(0, (float)$profitRow['lucro'] - (float)$settingsRow['reserva_valor'] - (float)$alreadyRow['total']);
                             if ((float)$withdrawalValue > $available + 0.0001) {
@@ -240,6 +247,16 @@ function render_login(): void
                                 ->execute([current_user()['id'], $withdrawalDate, $withdrawalValue, trim($_POST['observacao'] ?? '') ?: null]);
                             flash('Retirada registrada com sucesso.');
                             redirect('dashboard', ['mes' => $withdrawalMonth]);
+                        case 'reserve_month_save':
+                            $reserveMonth = trim($_POST['mes'] ?? '');
+                            $reserveValue = filter_var($_POST['reserva_mes'] ?? null, FILTER_VALIDATE_FLOAT);
+                            if (!preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $reserveMonth) || $reserveValue === false || $reserveValue < 0) {
+                                throw new RuntimeException('Informe um mês válido e uma reserva igual ou maior que zero.');
+                            }
+                            $pdo->prepare('INSERT INTO reservas_mensais(mes,valor) VALUES(?,?) ON DUPLICATE KEY UPDATE valor=VALUES(valor)')
+                                ->execute([$reserveMonth . '-01', $reserveValue]);
+                            flash('Reserva do mês salva.');
+                            redirect('dashboard', ['mes' => $reserveMonth]);
                         case 'financial_settings_save':
                             $withdrawalPercent = filter_var($_POST['withdrawal_percent'] ?? null, FILTER_VALIDATE_FLOAT);
                             $reserveAmount = filter_var($_POST['reserve_custom_amount'] ?? null, FILTER_VALIDATE_FLOAT);
@@ -262,7 +279,7 @@ function render_login(): void
                     }
                 } catch (Throwable $ex) {
                     flash('Não foi possível salvar. Verifique os dados e se não existe um registro duplicado. ' . $ex->getMessage(), 'error');
-                    redirect($page, (($_POST['action'] ?? '') === 'withdrawal_save' && !empty($_POST['mes'])) ? ['mes' => $_POST['mes']] : []);
+                    redirect($page, (in_array($_POST['action'] ?? '', ['withdrawal_save', 'reserve_month_save'], true) && !empty($_POST['mes'])) ? ['mes' => $_POST['mes']] : []);
                 }
             }
             if (isset($_GET['delete'], $_GET['id'])) {
@@ -313,7 +330,8 @@ function render_login(): void
                 $withdrawalRows = query_all($pdo, 'SELECT r.*,u.nome usuario FROM retiradas r LEFT JOIN usuarios u ON u.id=r.usuario_id
         WHERE r.data_retirada >= ? AND r.data_retirada < ? ORDER BY r.data_retirada DESC,r.id DESC', [$monthStart, $nextMonthStart]);
                 $withdrawalTotal = array_sum(array_map(fn($r) => (float)$r['valor'], $withdrawalRows));
-                $reserve = (float)$settings['reserva_valor'];
+                $monthReserve = monthly_reserve($pdo, $monthStart);
+                $reserve = $monthReserve['valor'];
                 $remainingProfit = $grossProfit - $withdrawalTotal - $reserve;
                 $withdrawalAvailable = max(0, $remainingProfit);
                 $averageTicket = (int)$month['quantidade'] > 0 ? (float)$month['faturamento'] / (int)$month['quantidade'] : 0;
@@ -329,6 +347,15 @@ function render_login(): void
         FROM venda_itens i JOIN vendas v ON v.id=i.venda_id JOIN marcas m ON m.id=i.marca_id
         WHERE v.data_venda >= ? AND v.data_venda < ?
         GROUP BY i.descricao,m.nome ORDER BY unidades DESC, lucro DESC LIMIT 5", [$monthStart, $nextMonthStart]);
+                // Quantidade vendida e comissão (lucro) por marca no mês selecionado.
+                $brandSales = query_all($pdo, "SELECT m.nome marca, SUM(i.quantidade) unidades,
+            SUM(i.total) faturamento, SUM(i.lucro) comissao
+        FROM venda_itens i JOIN vendas v ON v.id=i.venda_id JOIN marcas m ON m.id=i.marca_id
+        WHERE v.data_venda >= ? AND v.data_venda < ?
+        GROUP BY m.id,m.nome ORDER BY comissao DESC, unidades DESC", [$monthStart, $nextMonthStart]);
+                $brandUnitsTotal = array_sum(array_map(fn($b) => (int)$b['unidades'], $brandSales));
+                $brandCommissionTotal = array_sum(array_map(fn($b) => (float)$b['comissao'], $brandSales));
+
                 $topClients = query_all($pdo, "SELECT c.id,c.nome,COUNT(DISTINCT v.id) pedidos,
             COALESCE(SUM(i.total),0) total
         FROM clientes c JOIN vendas v ON v.cliente_id=c.id JOIN venda_itens i ON i.venda_id=v.id
@@ -389,16 +416,29 @@ function render_login(): void
                         <article class="stat-card"><span class="stat-icon lavender"><?= icon('shopping-bag') ?></span><small>Faturamento do mês</small><strong><?= money($month['faturamento']) ?></strong><em><?= $month['quantidade'] ?> vendas registradas</em></article>
                         <article class="stat-card"><span class="stat-icon green"><?= icon('wallet') ?></span><small>Lucro bruto</small><strong class="positive"><?= money($grossProfit) ?></strong><em>Calculado pela margem de cada marca</em></article>
                         <article class="stat-card"><span class="stat-icon rose"><?= icon('users') ?></span><small>Retiradas realizadas</small><strong><?= money($withdrawalTotal) ?></strong><em>Estimativa configurada: <?= money($withdrawalSuggested) ?></em></article>
-                        <article class="stat-card"><span class="stat-icon sand"><?= icon('tags') ?></span><small>Reserva personalizada</small><strong><?= money($reserve) ?></strong><em>Valor definido nas configurações</em></article>
+                        <article class="stat-card"><span class="stat-icon sand"><?= icon('tags') ?></span><small>Reserva personalizada</small><strong><?= money($reserve) ?></strong><em><?= $monthReserve['definida'] ? 'Definida para este mês' : 'Padrão das configurações' ?></em></article>
                     </div>
                     <div class="grid financial-highlight">
                         <article class="profit-card">
                             <div><small>LUCRO RESTANTE ESTIMADO</small><strong class="<?= ($remainingProfit >= 0 ? '' : 'negative') ?>"><?= money($remainingProfit) ?></strong><span>Lucro bruto menos retiradas registradas e reserva</span></div>
-                            <div class="profit-breakdown"><span>Lucro bruto <b><?= money($grossProfit) ?></b></span><span>Retiradas realizadas <b><?= money($withdrawalTotal) ?></b></span><span>Reserva <b><?= money($reserve) ?></b></span></div>
+                            <div class="profit-breakdown"><span>Lucro bruto <b><?= money($grossProfit) ?></b></span><span>Retiradas realizadas <b><?= money($withdrawalTotal) ?></b></span><span>Reserva do mês <b><?= money($reserve) ?></b></span></div>
                         </article>
                         <article class="panel compact-stat"><small>Ticket médio</small><strong><?= money($averageTicket) ?></strong><span>Valor médio por venda neste mês</span>
                             <hr><small>Recebido neste mês</small><strong><?= money($paid) ?></strong><span>Pagamentos registrados</span>
                         </article>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-head">
+                            <div>
+                                <h2>Reserva do mês</h2>
+                                <p>Valor separado em <?= e($monthLabel) ?>. Alterar aqui não muda os outros meses.</p>
+                            </div><span class="soft-pill"><?= $monthReserve['definida'] ? 'Definida' : 'Usando o padrão' ?></span>
+                        </div>
+                        <form method="post" class="form-grid compact">
+                            <?= csrf_field() ?><input type="hidden" name="action" value="reserve_month_save"><input type="hidden" name="mes" value="<?= e($selectedMonth) ?>">
+                            <label>Reserva do mês (R$)<input type="number" name="reserva_mes" min="0" step="0.01" required value="<?= e(number_format($reserve, 2, '.', '')) ?>"></label>
+                            <div class="form-actions"><button class="btn primary" type="submit">Salvar reserva do mês</button></div>
+                        </form>
                     </div>
                     <div class="panel withdrawal-panel">
                         <div class="panel-head">
@@ -470,6 +510,45 @@ function render_login(): void
                             <div class="dashboard-bars"><?php foreach ($monthlyChart as $bar): ?><div class="dashboard-bar-col"><b><?= money($bar['total']) ?></b>
                                         <div class="dashboard-bar-track"><span style="height:<?= max(2, ((float)$bar['total'] / $chartMax) * 100) ?>%"></span></div><small><?= e($bar['label']) ?></small>
                                     </div><?php endforeach; ?></div>
+                        </article>
+                    </div>
+                    <div class="grid">
+                        <article class="panel">
+                            <div class="panel-head">
+                                <div>
+                                    <h2>Vendas e comissão por marca</h2>
+                                    <p>Quantidade vendida e quanto você ganha de comissão no mês selecionado</p>
+                                </div><a class="text-link" href="index.php?page=marcas">Ver marcas</a>
+                            </div>
+                            <div class="table-wrap">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Marca</th>
+                                            <th>Qtd. vendida</th>
+                                            <th>Faturamento</th>
+                                            <th>Comissão</th>
+                                            <th>Você ganha</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody><?php foreach ($brandSales as $b):
+                                                $brandRate = (float)$b['faturamento'] > 0 ? ((float)$b['comissao'] / (float)$b['faturamento']) * 100 : 0; ?><tr>
+                                                <td><b><?= e($b['marca']) ?></b></td>
+                                                <td><?= number_format((int)$b['unidades'], 0, ',', '.') ?></td>
+                                                <td><?= money($b['faturamento']) ?></td>
+                                                <td><?= number_format($brandRate, 2, ',', '.') ?>%</td>
+                                                <td class="positive"><b><?= money($b['comissao']) ?></b></td>
+                                            </tr><?php endforeach; ?><?php if (!$brandSales): ?><tr>
+                                                <td colspan="5" class="empty">Ainda não há vendas por marca neste mês.</td>
+                                            </tr><?php else: ?><tr>
+                                                <td><b>Total</b></td>
+                                                <td><b><?= number_format($brandUnitsTotal, 0, ',', '.') ?></b></td>
+                                                <td><b><?= money($month['faturamento']) ?></b></td>
+                                                <td></td>
+                                                <td class="positive"><b><?= money($brandCommissionTotal) ?></b></td>
+                                            </tr><?php endif; ?></tbody>
+                                </table>
+                            </div>
                         </article>
                     </div>
                     <div class="grid two-panels dashboard-lists">
@@ -1039,10 +1118,10 @@ function render_login(): void
                                 const isEnabled = localStorage.getItem(ENABLED_KEY) === '1';
 
                                 if (Notification.permission === 'granted' && isEnabled) {
-                                button.textContent = 'Notificações ativadas';
-                                button.disabled = true; // Opcional: evita novos cliques se já estiver ativo
+                                    button.textContent = 'Notificações ativadas';
+                                    button.disabled = true; // Opcional: evita novos cliques se já estiver ativo
                                 } else if (Notification.permission === 'denied') {
-                                button.textContent = 'Notificações bloqueadas';
+                                    button.textContent = 'Notificações bloqueadas';
                                 }
                             };
 
@@ -1052,26 +1131,26 @@ function render_login(): void
 
                                 const day = new Date().toISOString().slice(0, 10);
                                 items.forEach(item => {
-                                const key = 'mf_bill_notice_' + day + '_' + item.id;
-                                if (!localStorage.getItem(key)) {
-                                    new Notification(item.title, {
-                                    body: item.body,
-                                    tag: 'bill-' + item.id
-                                    });
-                                    localStorage.setItem(key, '1');
-                                }
+                                    const key = 'mf_bill_notice_' + day + '_' + item.id;
+                                    if (!localStorage.getItem(key)) {
+                                        new Notification(item.title, {
+                                            body: item.body,
+                                            tag: 'bill-' + item.id
+                                        });
+                                        localStorage.setItem(key, '1');
+                                    }
                                 });
                             };
 
                             button.addEventListener('click', async () => {
                                 const permission = await Notification.requestPermission();
                                 if (permission === 'granted') {
-                                localStorage.setItem(ENABLED_KEY, '1');
-                                updateButtonState();
-                                notify();
+                                    localStorage.setItem(ENABLED_KEY, '1');
+                                    updateButtonState();
+                                    notify();
                                 } else {
-                                localStorage.removeItem(ENABLED_KEY);
-                                button.textContent = 'Permissão não concedida';
+                                    localStorage.removeItem(ENABLED_KEY);
+                                    button.textContent = 'Permissão não concedida';
                                 }
                             });
 
@@ -1137,9 +1216,9 @@ function render_login(): void
                                 <select disabled>
                                     <option selected value="custom">Valor personalizado</option>
                                 </select>
-                                <small class="muted">A reserva será informada por um valor fixo em reais, definido por você.</small>
+                                <small class="muted">A reserva é um valor fixo em reais, definido por mês no painel. O valor abaixo é só o padrão usado nos meses em que você ainda não definiu a reserva.</small>
                             </label>
-                            <label>Valor da reserva (R$)
+                            <label>Reserva padrão (R$)
                                 <input type="number" name="reserve_custom_amount" min="0" step="0.01" required value="<?= e($settings['reserva_valor']) ?>">
                             </label>
                             <div class="form-actions span-2"><button class="btn primary">Salvar configurações</button></div>
