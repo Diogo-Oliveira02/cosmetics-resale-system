@@ -1,0 +1,30 @@
+# 1. Define o arquivo inicial e impede que visitantes listem o conteúdo das pastas
+DirectoryIndex index.php
+Options -Indexes
+
+# 2. Bloqueia acesso direto a arquivos ocultos e de documentação (.env, .gitignore, README.md)
+<FilesMatch "^(\.env.*|\.gitignore|\.git.*|README\.md)$">
+    Require all denied
+</FilesMatch>
+
+# 3. Bloqueia acesso direto aos scripts internos de PHP (que só devem ser chamados via require/include)
+<FilesMatch "^(config|env|functions|error_handler)\.php$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(database|logs)(/|$) - [F,L]
+</IfModule>
+
+# 4. Bloqueia qualquer acesso via navegador à pasta database/ (protege seus arquivos .sql)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^database(/|$) - [F,L]
+</IfModule>
+
+# Fallback extra caso o mod_rewrite esteja desativado no servidor
+<FilesMatch "\.sql$">
+    Require all denied
+</FilesMatch>
+

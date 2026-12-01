@@ -1,0 +1,23 @@
+# Arquivos de ambiente e senhas (NUNCA subir para o Git)
+.env
+.env.*
+!.env.example
+
+# Dependências (caso venha a usar Composer ou NPM)
+/vendor/
+/node_modules/
+/logs/
+# Logs e arquivos temporários do sistema
+*.log
+*.tmp
+*.cache
+
+# Configurações de editores e IDE
+.vscode/
+.idea/
+*.sublime-workspace
+
+# Arquivos do sistema operacional (Windows / macOS)
+Thumbs.db
+Desktop.ini
+.DS_Store
