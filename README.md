@@ -5,46 +5,69 @@ Sistema web para gerenciamento de uma revendedora de cosméticos, desenvolvido e
 ## Requisitos
 - PHP 8.0 ou superior (com PDO MySQL)
 - MySQL 5.7+ ou MariaDB
-- Apache (XAMPP, WAMP ou similar)
+- Apache com `mod_rewrite` (XAMPP, WAMP ou similar)
 
 ## Instalação
-1. Copie a pasta `meu_fichario` para `htdocs` (XAMPP) ou para a raiz pública do seu servidor.
-2. Abra o phpMyAdmin e importe `banco_fichario_revendedora.sql`.
-3. Edite `config.php` e informe host, banco, usuário e senha do MySQL.
-4. Acesse `http://localhost/meu_fichario/setup.php` e crie o primeiro administrador.
-5. **Exclua `setup.php` do servidor** depois de criar o usuário.
-6. Acesse `http://localhost/meu_fichario/index.php`.
+1. Copie o projeto para `htdocs` (XAMPP) ou para o seu servidor.
+2. Crie o banco e importe `database/banco_fichario_revendedora.sql` (phpMyAdmin).
+3. Copie `.env.example` para `.env` e informe host, banco, usuário e senha (`DB_*`).
+4. Acesse o sistema:
+   - **Recomendado:** aponte o DocumentRoot / virtual host para a pasta `public/`.
+   - No XAMPP sem virtual host, `http://localhost/<pasta-do-projeto>/` já funciona pelo `.htaccess` da raiz.
+5. Abra `/setup` e crie o primeiro administrador. Depois disso a rota fica bloqueada automaticamente.
 
-## Estrutura
-- `index.php`: autenticação, navegação e módulos.
-- `config.php`: conexão PDO.
-- `functions.php`: funções auxiliares, sessão e proteção CSRF.
-- `sale_save.php`: gravação transacional da venda e de todos os itens.
-- `assets/style.css`: identidade visual responsiva.
-- `assets/app.js`: busca nas tabelas e interação do formulário de vendas.
-- `banco_fichario_revendedora.sql`: estrutura completa do banco para instalação nova.\n- `atualizar_configuracoes_financeiras.sql`: migração para bancos já existentes.
-- `adicionar_retiradas.sql`: migração para habilitar o registro de retiradas em bancos já existentes.
-- `adicionar_boletos_marcas.sql`: migração para habilitar as contas a pagar das marcas em bancos já existentes.
+## Arquitetura (MVC)
+```
+public/                 único diretório exposto na web
+  index.php             front controller (todas as requisições passam por aqui)
+  assets/               style.css, app.js, boletos.js
+app/
+  Core/                 Router, Controller, Model, View, Database, Auth, Csrf, Flash, Env, ErrorHandler
+  Controllers/          recebem a requisição, chamam Models/Services e escolhem a View
+  Models/               acesso ao banco (PDO + consultas preparadas), uma classe por tabela/entidade
+  Services/             regras de negócio: FinanceiroService (lucro, reserva, retirada) e DashboardService
+  Views/                templates PHP (layouts/, partials/ e uma pasta por módulo)
+  helpers.php           e(), money(), url(), asset(), csrf_field(), icon()...
+config/                 pages.php (títulos), navigation.php (menu), icons.php
+routes/web.php          tabela de rotas
+database/               scripts SQL (instalação nova e migrações)
+storage/logs/           app_errors.log
+bootstrap.php           autoload, .env, tratamento de erros e sessão
+```
+
+### Rotas
+| Método | Rota | Ação |
+|---|---|---|
+| GET/POST | `/login`, `/logout`, `/setup` | autenticação e configuração inicial |
+| GET | `/dashboard?mes=AAAA-MM` | painel mensal |
+| POST | `/dashboard/retirada` | registrar retirada da comissão do mês |
+| GET, POST | `/clientes`, `/clientes/salvar`, `/clientes/{id}/excluir` | clientes |
+| GET, POST | `/marcas`, `/marcas/salvar`, `/marcas/{id}/excluir` | marcas |
+| GET, POST | `/produtos`, `/produtos?editar={id}`, `/produtos/salvar`, `/produtos/{id}/excluir` | produtos (cadastro e edição) |
+| GET, POST | `/vendas`, `/vendas/nova`, `/vendas/{id}`, `POST /vendas` | vendas (gravação transacional) |
+| GET, POST | `/financeiro`, `/financeiro/pagamentos` | pagamentos recebidos |
+| GET, POST | `/boletos`, `/boletos/{id}/pagar`, `/boletos/{id}/desfazer` | boletos das marcas |
+| GET, POST | `/anotacoes` | anotações |
+
+### Como adicionar uma nova tela
+1. Crie o Model em `app/Models/` (consultas) e, se houver regra de negócio, um Service.
+2. Crie o Controller em `app/Controllers/` e registre as rotas em `routes/web.php`.
+3. Crie a view em `app/Views/<modulo>/` e inclua título/menu em `config/pages.php` e `config/navigation.php`.
+
+## Migrações
+- `database/adicionar_retiradas.sql`: tabela de retiradas.
+- `database/adicionar_boletos_marcas.sql`: contas a pagar das marcas.
 
 ## Módulos incluídos
-Dashboard, clientes, marcas, produtos, vendas completas com vários itens por pedido, financeiro/pagamentos recebidos, boletos a pagar das marcas com alertas de vencimento, anotações e usuários.
+Dashboard, clientes, marcas, produtos (com edição), vendas completas com vários itens por pedido, financeiro/pagamentos recebidos, boletos a pagar das marcas com alertas de vencimento e anotações.
 
 ## Observações importantes
 - O banco original foi mantido como base.
 - O cadastro de venda grava o cabeçalho e todos os itens em uma única transação. Se algum item for inválido, a venda inteira é cancelada.
 - O percentual de lucro é obtido no servidor a partir da marca do produto e gravado como histórico em cada item.
-- O detalhe da venda apresenta total, lucro bruto, retirada percentual, reserva personalizada e lucro restante. A retirada e a reserva são exibidas usando as configurações financeiras atuais.
+- O detalhe da venda apresenta os itens, o total e a comissão da venda.
 - O sistema usa `password_hash()` e `password_verify()` para senhas e consultas preparadas via PDO.
 - Configure HTTPS, backups e permissões adequadas antes de publicar na internet.
-
-
-## Preferências financeiras
-O módulo **Configurações financeiras** salva as escolhas:
-- **Cálculo de lucro: marca** — utiliza o percentual de lucro da marca associado ao item da venda.
-- **Retirada: percent** — calcula a retirada como percentual do lucro; configure o percentual desejado na tela.
-- **Reserva: custom** — utiliza um valor fixo personalizado em reais; configure o valor desejado na tela.
-
-Em uma instalação existente, importe `atualizar_configuracoes_financeiras.sql` no banco `fichario_revendedora` antes de abrir a nova tela. Os parâmetros de retirada e reserva começam em zero, pois nenhum valor foi informado.
 
 
 ## Como cadastrar uma venda
@@ -58,14 +81,15 @@ Em uma instalação existente, importe `atualizar_configuracoes_financeiras.sql`
 O preço padrão do produto é carregado automaticamente, mas pode ser alterado na venda. O lucro usa o percentual cadastrado na marca aplicado ao valor líquido do item (quantidade × preço unitário − desconto).
 
 
-## Filtro mensal e retiradas da revendedora
-- O Dashboard abre por padrão no mês atual. Use o campo **Mês de referência** para consultar outro mês; indicadores, vendas recentes, ranking, aniversariantes e comparativo acompanham o mês selecionado.
-- O comparativo sempre usa o mês imediatamente anterior ao mês escolhido. O gráfico mostra os seis meses que terminam no mês selecionado.
-- A agenda de contas vencidas/a vencer e o saldo geral dos clientes continuam sendo uma visão da carteira, sem serem escondidos pelo filtro mensal.
-- Em **Minha retirada**, a revendedora registra cada retirada que realmente realizou, com data, valor e observação. O valor sugerido é calculado pelo percentual configurado sobre o lucro bruto do mês.
-- O sistema soma as retiradas registradas e apresenta o lucro restante depois das retiradas e da reserva. Não realiza transferência bancária.
-- O sistema impede registrar retirada acima do lucro disponível depois da reserva. Para usar a função em banco já existente, importe `adicionar_retiradas.sql` uma única vez.
-
+## Dashboard: indicadores do mês
+Tudo respeita o filtro **Mês de referência** (abre no mês atual).
+1. **Total vendido**: soma de todas as vendas do mês (R$).
+2. **Comissão**: soma da comissão de todas as marcas (cada item usa o % da marca gravado na venda).
+3. **Retirado da comissão**: soma das retiradas registradas no mês (não pode passar da comissão).
+4. **Saldo sem a comissão**: total vendido − comissão.
+5. **Vendas por marca**: vendas, itens, valor vendido e comissão por marca, com gráfico; a aba *Produtos vendidos* lista cada item do mês.
+7. **Boletos pagos**: boletos com data de pagamento dentro do mês.
+8. **Sobra após os boletos**: saldo sem a comissão − boletos pagos.
 
 ## Boletos das marcas e notificações
 - Em **Boletos das marcas**, cadastre cada cobrança informando a marca, descrição, valor e vencimento.

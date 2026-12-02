@@ -6,18 +6,18 @@
 # Dependências (caso venha a usar Composer ou NPM)
 /vendor/
 /node_modules/
-/logs/
-# Logs e arquivos temporários do sistema
+
+# Logs e arquivos temporários
+/storage/logs/*
+!/storage/logs/.gitkeep
 *.log
 *.tmp
 *.cache
 
-# Configurações de editores e IDE
+# Editores e sistema operacional
 .vscode/
 .idea/
 *.sublime-workspace
-
-# Arquivos do sistema operacional (Windows / macOS)
 Thumbs.db
 Desktop.ini
 .DS_Store

@@ -26,7 +26,7 @@ body {
     margin: 0;
     background: var(--bg);
     color: var(--ink);
-    font: 14px 'DM Sans', sans-serif
+    font: 18px 'DM Sans', sans-serif
 }
 
 a {
@@ -39,7 +39,7 @@ a {
 }
 
 .sidebar {
-    width: 248px;
+    width: 285px;
     position: fixed;
     inset: 0 auto 0 0;
     background: #fff;
@@ -66,26 +66,26 @@ a {
     color: var(--accent-dark);
     display: grid;
     place-items: center;
-    font: 800 21px Manrope
+    font: 800 25px Manrope
 }
 
 .logo b {
     display: block;
-    font: 800 17px Manrope;
+    font: 800 20px Manrope;
     letter-spacing: -.7px
 }
 
 .logo small {
     display: block;
     color: #a1a1a6;
-    font-size: 9px;
+    font-size: 15px;
     letter-spacing: 1.3px;
     margin-top: 3px
 }
 
 .nav-label,
 .eyebrow {
-    font-size: 9px;
+    font-size: 15px;
     letter-spacing: 1.35px;
     font-weight: 700;
     color: #a0a1a6
@@ -156,13 +156,13 @@ nav {
 
 .user-mini b {
     display: block;
-    font-size: 12px
+    font-size: 15px
 }
 
 .user-mini small {
     display: block;
     color: var(--muted);
-    font-size: 10px;
+    font-size: 15px;
     margin-top: 3px
 }
 
@@ -183,7 +183,7 @@ nav {
 }
 
 .main {
-    margin-left: 248px;
+    margin-left: 285px;
     min-height: 100vh;
     padding: 0 36px 20px
 }
@@ -198,7 +198,7 @@ nav {
 }
 
 .topbar h1 {
-    font: 800 26px Manrope;
+    font: 800 31px Manrope;
     letter-spacing: -1px;
     margin: 8px 0 4px
 }
@@ -209,7 +209,7 @@ nav {
 
 .topbar p {
     margin: 0;
-    font-size: 12px
+    font-size: 15px
 }
 
 .top-user {
@@ -217,7 +217,7 @@ nav {
     align-items: center;
     gap: 9px;
     color: #777;
-    font-size: 11px
+    font-size: 15px
 }
 
 .status-dot {
@@ -288,12 +288,12 @@ nav {
 .stat-card small {
     display: block;
     color: var(--muted);
-    font-size: 11px
+    font-size: 15px;
 }
 
 .stat-card strong {
     display: block;
-    font: 800 22px Manrope;
+    font: 800 26px Manrope;
     margin: 5px 0 2px;
     letter-spacing: -.7px
 }
@@ -301,7 +301,7 @@ nav {
 .stat-card em {
     font-style: normal;
     color: #a1a1a6;
-    font-size: 10px
+    font-size: 13px
 }
 
 .two-panels {
@@ -323,24 +323,24 @@ nav {
 }
 
 .panel-head h2 {
-    font: 700 15px Manrope;
+    font: 700 18px Manrope;
     margin: 0 0 4px
 }
 
 .panel-head p {
     margin: 0;
     color: var(--muted);
-    font-size: 11px
+    font-size: 15px
 }
 
 .text-link {
-    font-size: 11px;
+    font-size: 15px;
     color: var(--accent-dark);
     font-weight: 700
 }
 
 .soft-pill {
-    font-size: 10px;
+    font-size: 15px;
     padding: 6px 9px;
     border-radius: 30px;
     background: #f4f4f5;
@@ -361,7 +361,7 @@ table {
 th {
     text-align: left;
     color: #a0a1a6;
-    font-size: 9px;
+    font-size: 15px;
     letter-spacing: .8px;
     text-transform: uppercase;
     font-weight: 700;
@@ -372,7 +372,7 @@ th {
 td {
     padding: 13px 10px;
     border-bottom: 1px solid #f1f1f2;
-    font-size: 11px;
+    font-size: 15px;
     color: #62646a
 }
 
@@ -402,7 +402,7 @@ td b {
 .subcell {
     display: block;
     color: #a1a1a6;
-    font-size: 10px;
+    font-size: 15px;
     margin-top: 3px
 }
 
@@ -420,13 +420,13 @@ td b {
 
 .birthday-row b {
     display: block;
-    font-size: 11px
+    font-size: 15px
 }
 
 .birthday-row small {
     display: block;
     color: var(--muted);
-    font-size: 10px;
+    font-size: 15px;
     margin-top: 3px
 }
 
@@ -446,7 +446,7 @@ td b {
     display: grid;
     gap: 7px;
     color: #66686d;
-    font-size: 11px;
+    font-size: 15px;
     font-weight: 600
 }
 
@@ -463,7 +463,7 @@ textarea {
     background: #fff;
     padding: 10px 11px;
     color: var(--ink);
-    font: 12px 'DM Sans', sans-serif;
+    font: 15px 'DM Sans', sans-serif;
     outline: none;
     transition: .2s
 }
@@ -493,7 +493,7 @@ textarea {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font: 700 11px 'DM Sans';
+    font: 700 15px 'DM Sans';
     cursor: pointer
 }
 
@@ -526,7 +526,7 @@ textarea {
 }
 
 .actions a {
-    font-size: 10px;
+    font-size: 15px;
     color: var(--accent-dark);
     font-weight: 700
 }
@@ -547,7 +547,7 @@ textarea {
     gap: 12px;
     padding: 12px 0;
     border-bottom: 1px solid #f1f1f2;
-    font-size: 11px
+    font-size: 15px
 }
 
 .debt-row:last-child {
@@ -574,17 +574,17 @@ textarea {
 }
 
 .note-meta b {
-    font-size: 12px
+    font-size: 15px
 }
 
 .note-meta small,
 .note-card>small {
     color: var(--muted);
-    font-size: 10px
+    font-size: 15px
 }
 
 .note-card p {
-    font-size: 12px;
+    font-size: 15px;
     line-height: 1.6;
     color: #62646a
 }
@@ -595,7 +595,7 @@ textarea {
     border: 1px solid #eee7dc;
     border-radius: 9px;
     color: #897957;
-    font-size: 11px;
+    font-size: 15px;
     margin-bottom: 18px
 }
 
@@ -603,7 +603,7 @@ textarea {
     padding: 11px 13px;
     border-radius: 8px;
     margin: 0 0 15px;
-    font-size: 11px
+    font-size: 15px
 }
 
 .alert.success {
@@ -619,7 +619,7 @@ textarea {
 .footer {
     text-align: center;
     color: #b1b1b5;
-    font-size: 10px;
+    font-size: 15px;
     padding: 30px 0 10px
 }
 
@@ -649,7 +649,7 @@ textarea {
 }
 
 .login-card h1 {
-    font: 800 30px/1.18 Manrope;
+    font: 800 36px/1.18 Manrope;
     letter-spacing: -1.2px;
     margin: 8px 0
 }
@@ -659,7 +659,7 @@ textarea {
 }
 
 .login-card .muted {
-    font-size: 12px;
+    font-size: 15px;
     line-height: 1.6;
     margin-bottom: 25px
 }
@@ -672,7 +672,7 @@ textarea {
 .login-card small {
     display: block;
     color: #a0a1a6;
-    font-size: 10px;
+    font-size: 15px;
     line-height: 1.5;
     margin-top: 18px
 }
@@ -683,11 +683,11 @@ textarea {
 
 @media(max-width:1050px) {
     .sidebar {
-        width: 215px
+        width: 250px
     }
 
     .main {
-        margin-left: 215px;
+        margin-left: 250px;
         padding: 0 24px
     }
 
@@ -726,7 +726,7 @@ textarea {
         white-space: nowrap;
         height: 37px;
         padding: 0 10px;
-        font-size: 11px
+        font-size: 15px
     }
 
     .main {
@@ -739,7 +739,7 @@ textarea {
     }
 
     .topbar h1 {
-        font-size: 22px
+        font-size: 26px
     }
 
     .top-user {
@@ -777,7 +777,7 @@ textarea {
     }
 
     .stat-card strong {
-        font-size: 18px
+        font-size: 22px
     }
 
     .panel-head {
@@ -804,13 +804,13 @@ textarea {
 
 .sale-items-heading h3 {
     margin: 0 0 4px;
-    font-size: 16px
+    font-size: 19px
 }
 
 .sale-items-heading p {
     margin: 0;
     color: var(--muted, #777);
-    font-size: 13px
+    font-size: 16px
 }
 
 .sale-items {
@@ -840,14 +840,14 @@ textarea {
     border-radius: 9px;
     background: #fff;
     color: #b34b4b;
-    font-size: 22px;
+    font-size: 26px;
     cursor: pointer
 }
 
 .sale-item-meta {
     grid-column: 1/-1;
     color: var(--muted, #777);
-    font-size: 12px;
+    font-size: 15px;
     margin-top: -5px
 }
 
@@ -870,13 +870,13 @@ textarea {
 
 .sale-preview small,
 .sale-financial-summary small {
-    font-size: 12px;
+    font-size: 15px;
     color: var(--muted, #777)
 }
 
 .sale-preview strong,
 .sale-financial-summary strong {
-    font-size: 19px
+    font-size: 23px
 }
 
 .sale-financial-summary {
@@ -914,7 +914,7 @@ textarea {
 }
 
 .dashboard-heading h2 {
-    font: 800 19px Manrope;
+    font: 800 23px Manrope;
     margin: 5px 0 3px;
     text-transform: capitalize
 }
@@ -922,7 +922,7 @@ textarea {
 .dashboard-heading p {
     margin: 0;
     color: var(--muted);
-    font-size: 11px
+    font-size: 15px
 }
 
 .dashboard-stats {
@@ -950,14 +950,14 @@ textarea {
 .profit-card small {
     display: block;
     color: #d9e9df;
-    font-size: 9px;
+    font-size: 15px;
     letter-spacing: 1px;
     font-weight: 700
 }
 
 .profit-card strong {
     display: block;
-    font: 800 29px Manrope;
+    font: 800 35px Manrope;
     margin: 7px 0
 }
 
@@ -966,7 +966,7 @@ textarea {
 }
 
 .profit-card>div>span {
-    font-size: 10px;
+    font-size: 15px;
     color: #e0eee5
 }
 
@@ -981,7 +981,7 @@ textarea {
     justify-content: space-between;
     gap: 12px;
     color: #e0eee5;
-    font-size: 10px
+    font-size: 15px
 }
 
 .profit-breakdown b {
@@ -998,16 +998,16 @@ textarea {
 
 .compact-stat>small {
     color: var(--muted);
-    font-size: 10px
+    font-size: 15px
 }
 
 .compact-stat>strong {
-    font: 800 18px Manrope;
+    font: 800 22px Manrope;
     margin: 4px 0
 }
 
 .compact-stat>span {
-    font-size: 10px;
+    font-size: 15px;
     color: var(--muted)
 }
 
@@ -1046,16 +1046,16 @@ textarea {
 }
 
 .comparison-row small {
-    font-size: 10px;
+    font-size: 15px;
     color: var(--muted)
 }
 
 .comparison-row b {
-    font: 700 14px Manrope
+    font: 700 18px Manrope
 }
 
 .comparison-delta {
-    font-size: 10px;
+    font-size: 15px;
     font-weight: 700
 }
 
@@ -1091,7 +1091,7 @@ textarea {
 }
 
 .dashboard-bar-col>b {
-    font-size: 9px;
+    font-size: 15px;
     color: #777;
     font-weight: 600;
     white-space: nowrap
@@ -1116,7 +1116,7 @@ textarea {
 }
 
 .dashboard-bar-col small {
-    font-size: 9px;
+    font-size: 15px;
     color: var(--muted)
 }
 
@@ -1145,22 +1145,22 @@ textarea {
 
 .receivable-summary small,
 .receivable-total small {
-    font-size: 10px;
+    font-size: 15px;
     color: var(--muted)
 }
 
 .receivable-summary b {
-    font: 700 15px Manrope
+    font: 700 18px Manrope
 }
 
 .receivable-summary span,
 .receivable-total span {
-    font-size: 9px;
+    font-size: 15px;
     color: var(--muted)
 }
 
 .dashboard-note {
-    font-size: 9px;
+    font-size: 15px;
     line-height: 1.5;
     color: #929399;
     margin: 12px 0 0
@@ -1173,7 +1173,7 @@ textarea {
 }
 
 .receivable-total strong {
-    font: 800 24px Manrope;
+    font: 800 29px Manrope;
     color: var(--red)
 }
 
@@ -1212,7 +1212,7 @@ textarea {
 
     .dashboard-heading .btn {
         padding: 9px 10px;
-        font-size: 10px
+        font-size: 15px
     }
 
     .dashboard-stats {
@@ -1238,7 +1238,7 @@ textarea {
     }
 
     .dashboard-bar-col>b {
-        font-size: 8px
+        font-size: 15px
     }
 
     .receivable-summary {
@@ -1266,7 +1266,7 @@ textarea {
 }
 
 .month-filter label {
-    font-size: 10px;
+    font-size: 15px;
     color: var(--muted);
     font-weight: 700;
     align-self: center
@@ -1301,12 +1301,12 @@ textarea {
 }
 
 .withdrawal-summary small {
-    font-size: 10px;
+    font-size: 15px;
     color: var(--muted)
 }
 
 .withdrawal-summary b {
-    font: 700 16px Manrope
+    font: 700 19px Manrope
 }
 
 .withdrawal-form {
@@ -1395,16 +1395,16 @@ textarea {
 }
 
 .bill-alert b {
-    font-size: 12px
+    font-size: 15px
 }
 
 .bill-alert small {
-    font-size: 10px;
+    font-size: 15px;
     color: var(--muted)
 }
 
 .bill-alert strong {
-    font: 800 14px Manrope;
+    font: 800 18px Manrope;
     white-space: nowrap
 }
 
@@ -1427,7 +1427,7 @@ textarea {
 }
 
 .notification-help {
-    font-size: 10px;
+    font-size: 15px;
     line-height: 1.5;
     color: var(--muted);
     margin: 14px 0 0
@@ -1451,11 +1451,11 @@ textarea {
 }
 
 .bill-legend b {
-    font-size: 11px
+    font-size: 15px
 }
 
 .bill-legend small {
-    font-size: 10px;
+    font-size: 15px;
     color: var(--muted)
 }
 
@@ -1482,7 +1482,7 @@ textarea {
     display: inline-flex;
     padding: 5px 8px;
     border-radius: 20px;
-    font-size: 9px;
+    font-size: 15px;
     font-weight: 800;
     background: #f1f1f2;
     color: #666
@@ -1516,12 +1516,12 @@ textarea {
     border: 1px solid var(--line);
     border-radius: 7px;
     font: inherit;
-    font-size: 10px
+    font-size: 15px
 }
 
 .btn.small {
     padding: 8px 10px;
-    font-size: 9px;
+    font-size: 15px;
     white-space: nowrap
 }
 
@@ -1531,7 +1531,7 @@ textarea {
 }
 
 .bill-action small {
-    font-size: 9px;
+    font-size: 15px;
     color: var(--muted)
 }
 
@@ -1540,7 +1540,7 @@ textarea {
     background: none;
     padding: 0;
     color: var(--accent-dark);
-    font-size: 10px;
+    font-size: 15px;
     font-weight: 700;
     cursor: pointer;
     text-align: left
@@ -1561,5 +1561,163 @@ textarea {
 
     .bill-pay-form input {
         width: 100%
+    }
+}
+
+/* Exclusão via POST: botão com a mesma aparência dos links de ação */
+.inline-form {
+    display: inline;
+    margin: 0
+}
+
+.actions .text-link-btn {
+    font-family: inherit
+}
+
+/* ---- Dashboard por indicadores ---- */
+.stats.stats-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.dashboard-stats.stats-2 .stat-card {
+    min-height: 120px;
+}
+
+.dashboard-heading+.stats,
+.stats+.stats,
+.stats+.panel,
+.panel+.grid {
+    margin-top: 0;
+}
+
+.dashboard-stats {
+    margin-bottom: 18px;
+}
+
+.panel[data-tabs] {
+    margin-bottom: 18px;
+}
+
+.tab-buttons {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.tab-btn {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--muted);
+    padding: 8px 14px;
+    border-radius: 9px;
+    font: 600 15px inherit;
+    cursor: pointer;
+}
+
+.tab-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    border-color: var(--accent);
+}
+
+.tab-pane[hidden] {
+    display: none;
+}
+
+.tab-pane .search {
+    margin-bottom: 12px;
+    max-width: 320px;
+    width: 100%;
+}
+
+.brand-chart {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+}
+
+.brand-chart-legend {
+    display: flex;
+    gap: 16px;
+    font-size: 15px;
+    color: var(--muted);
+    margin-bottom: 10px;
+}
+
+.brand-chart-legend .dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+    margin-right: 5px;
+}
+
+.brand-chart-row {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr);
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 12px;
+    font-size: 15px;
+}
+
+.brand-bars {
+    display: grid;
+    gap: 4px;
+}
+
+.brand-bar {
+    position: relative;
+    height: 26px;
+    background: #f4f1f2;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.brand-bar span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: 6px;
+}
+
+.brand-bar em {
+    position: relative;
+    z-index: 1;
+    font-style: normal;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 26px;
+    padding-left: 8px;
+    color: #333;
+}
+
+.sold {
+    background: #c9a0b0;
+}
+
+.comm {
+    background: var(--green);
+}
+
+.brand-bar span.comm+em {
+    color: #fff;
+}
+
+.dot.sold {
+    background: #c9a0b0;
+}
+
+.dot.comm {
+    background: var(--green);
+}
+
+@media (max-width: 700px) {
+    .stats.stats-2 {
+        grid-template-columns: 1fr;
+    }
+
+    .brand-chart-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
     }
 }
